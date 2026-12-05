@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مفاجأة لأقرب صديقة</title>
+  <!-- استدعاء خطوط جوجل وتيلويند -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #fff1f5;
+      --bg-2: #ffe4e6;
+      --bg-3: #fce7f3;
+      --card: rgba(255, 255, 255, 0.88);
+      --ink: #3b1424;
+      --muted: #7a495d;
+      --rose: #e11d48;
+      --rose-dark: #be123c;
+      --gold: #eab308;
+      --shadow: 0 18px 45px rgba(190, 24, 93, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
+      color: var(--ink);
+      overflow-x: hidden;
+      position: relative;
+      padding: 24px 16px 64px;
+    }
+
+    /* طبقة القلوب المتطايرة في الخلفية */
+    .hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -40px;
+      color: rgba(225, 29, 72, 0.25);
+      animation: riseHeart linear infinite;
+      user-select: none;
+    }
+
+    @keyframes riseHeart {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.85);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.9;
+      }
+      85% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(-110vh) translateX(28px) rotate(22deg) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* شاشة القفل وكلمة المرور */
+    .lock-screen {
+      min-height: 82vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 28px;
+      padding: 34px 26px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .badge {
+      display: inline-block;
+      background: #ffe4e6;
+      color: var(--rose-dark);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .lock-card h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 22px;
+    }
+
+    .pass-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 2px solid #fbcfe8;
+      background: #fff;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.15rem;
+      text-align: center;
+      letter-spacing: 4px;
+      color: var(--ink);
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .pass-input:focus {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.12);
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(225, 29, 72, 0.28);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .error-msg {
+      margin-top: 12px;
+      color: #be123c;
+      font-weight: 700;
+      font-size: 0.92rem;
+      min-height: 22px;
+    }
+
+    /* واجهة الهدية بعد فتح القفل */
+    .gift-view {
+      display: none;
+      animation: fadeInUp 0.55s ease;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .top-bar {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .top-bar h2 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .top-bar p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    /* الظرف الكبير والرسالة الطويلة */
+    .main-envelope-box {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border-radius: 28px;
+      padding: 26px 22px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      margin-bottom: 32px;
+    }
+
+    .envelope-trigger {
+      width: 100%;
+      background: linear-gradient(145deg, #fff5f7, #ffe4e9);
+      border: 2px dashed #fda4af;
+      border-radius: 22px;
+      padding: 26px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .envelope-trigger:hover {
+      border-style: solid;
+      transform: translateY(-2px);
+    }
+
+    .envelope-icon {
+      font-size: 3.1rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .envelope-trigger strong {
+      display: block;
+      font-size: 1.2rem;
+      color: var(--rose-dark);
+      margin-bottom: 4px;
+    }
+
+    .envelope-trigger span {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .big-letter {
+      display: none;
+      margin-top: 22px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 24px 20px;
+      border: 1px solid #fecdd3;
+      box-shadow: 0 10px 25px rgba(225, 29, 72, 0.08);
+      line-height: 1.95;
+      font-size: 1.03rem;
+      animation: fadeInUp 0.4s ease;
+    }
+
+    .big-letter.open {
+      display: block;
+    }
+
+    .big-letter h3 {
+      color: var(--rose-dark);
+      font-size: 1.25rem;
+      margin-bottom: 10px;
+    }
+
+    .signature {
+      margin-top: 16px;
+      font-weight: 700;
+      color: var(--rose-dark);
+    }
+
+    /* شبكة الأظرف الصغيرة */
+    .mini-section-title {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .mini-section-title h3 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .mini-section-title p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+    }
+
+    .mini-envelope {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 22px;
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(190, 24, 93, 0.09);
+      transition: 0.22s ease;
+    }
+
+    .mini-envelope:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 28px rgba(225, 29, 72, 0.16);
+    }
+
+    .mini-envelope .mail-emoji {
+      font-size: 2.1rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .mini-envelope .mail-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--ink);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .mini-envelope .mail-tag {
+      font-size: 0.82rem;
+      color: var(--rose-dark);
+      font-weight: 600;
+    }
+
+    /* نافذة الرسالة القصيرة */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 20, 36, 0.45);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 20;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 26px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.22);
+      animation: fadeInUp 0.28s ease;
+    }
+
+    .modal-box .big-heart {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+
+    .modal-box h4 {
+      font-size: 1.2rem;
+      color: var(--rose-dark);
+      margin-bottom: 10px;
+    }
+
+    .modal-box p {
+      font-size: 1rem;
+      line-height: 1.85;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .close-btn {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 14px;
+      background: var(--rose);
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- قلوب متحركة في الخلفية -->
+  <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
+
+  <div class="container">
+    <!-- شاشة كلمة المرور -->
+    <section class="lock-screen" id="lockScreen">
+      <div class="lock-card">
+        <div class="badge">💌 هدية خاصة لأقرب صديقة</div>
+        <h1>الرسالة مقفولة</h1>
+        <p class="hint">تلميح الباسورد: سنة مميزة لا تُنسى بيننا (4 أرقام)</p>
+        <input
+          type="password"
+          inputmode="numeric"
+          maxlength="4"
+          class="pass-input"
+          id="passInput"
+          placeholder="••••"
+          autocomplete="off"
+        />
+        <button class="btn-primary" id="unlockBtn" type="button">افتح الهدية</button>
+        <div class="error-msg" id="errorMsg"></div>
+      </div>
+    </section>
+
+    <!-- صفحة الهدية بعد الفتح -->
+    <main class="gift-view" id="giftView">
+      <div class="top-bar">
+        <h2>إلى أغلى وأقرب صديقة 💖</h2>
+        <p>افتحي الظرف الكبير أولاً، وبعدها اختاري أي ظرف صغير لتقرئي رسالته</p>
+      </div>
+
+      <!-- الظرف الكبير والرسالة الكبيرة -->
+      <section class="main-envelope-box">
+        <button class="envelope-trigger" id="bigEnvelopeBtn" type="button">
+          <span class="envelope-icon" id="bigEnvelopeIcon">✉️</span>
+          <strong id="bigEnvelopeTitle">اضغطي هنا لفتح الظرف الكبير</strong>
+          <span id="bigEnvelopeSub">رسالة طويلة من القلب مخصصة لكِ</span>
+        </button>
+
+        <div class="big-letter" id="bigLetter">
+          <h3>إلى صديقتي الأقرب دائماً 💕</h3>
+          <p>
+            في وسط كل الأيام والزحام، يظل وجودك كصديقة قريبة حقيقيّة نعمة أعتز بها من قلبي.
+            شكراً على كل ضحكة طلعت من القلب، وعلى كل وقت وقفتِ فيه بصدق وجدعنة وراحة نفسية
+            تخليني أتكلم وأنا مطمئن إن اللي قدامي فاهم ومقدر.
+          </p>
+          <p style="margin-top: 12px;">
+            أتمنى لكِ أياماً مليانة فرح ونجاح وراحة بال، وأن يكتب الله لكِ دايماً الخير والرضا
+            في كل خطوة جاية، وتفضل صداقتنا دايماً عنواناً للود والاحترام والمواقف الجميلة.
+          </p>
+          <div class="signature">مع كل التقدير والمحبة، صديقك 🤍</div>
+        </div>
+      </section>
+
+      <!-- الأظرف الصغيرة للرسائل القصيرة -->
+      <section>
+        <div class="mini-section-title">
+          <h3>أظرف صغيرة ورسائل سريعة 💌</h3>
+          <p>كل ظرف يحمل رسالة قصيرة ومختلفة</p>
+        </div>
+
+        <div class="mini-grid" id="miniGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- نافذة عرض الرسالة الصغيرة -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="big-heart" id="modalEmoji">💗</div>
+      <h4 id="modalTitle">عنوان الرسالة</h4>
+      <p id="modalBody">نص الرسالة القصيرة هنا.</p>
+      <button class="close-btn" id="closeModalBtn" type="button">إغلاق الظرف</button>
+    </div>
+  </div>
+
+  <script>
+    // كلمة المرور المطلوبة
+    const PASSCODE = "2024";
+
+    // محتوى الأظرف الصغيرة
+    const miniLetters = [
+      {
+        emoji: "💌",
+        title: "ظرف الضحكة",
+        tag: "اضغطي للفتح",
+        body: "أكتر حاجة بتهون أي يوم تقيل إننا بنلاقي دايماً سبب نضحك عليه ونرجع نكمل يومنا واحنا رايقين."
+      },
+      {
+        emoji: "🌸",
+        title: "ظرف الامتنان",
+        tag: "اضغطي للفتح",
+        body: "وجود أصدقاء جدعان وأصحاب مبدأ زيك بيخلي الدنيا أحلى وأسهل، وده شيء عمره ما يتنسي."
+      },
+      {
+        emoji: "✨",
+        title: "ظرف الأوقات الحلوة",
+        tag: "اضغطي للفتح",
+        body: "كل ذكرى حلوة وموقف لطيف جمعنا هيفضل علامة جميلة، والجاي بإذن الله أحلى وأكبر."
+      },
+      {
+        emoji: "🫶",
+        title: "ظرف السند",
+        tag: "اضغطي للفتح",
+        body: "أقرب صديقة هي اللي بتكون موجودة وقت الفرح قبل الزعل، وبتعرف تسمع وتطمن بكلمة صادقة."
+      },
+      {
+        emoji: "🌷",
+        title: "ظرف الدعوات",
+        tag: "اضغطي للفتح",
+        body: "ربنا يفرح قلبك دايماً، ويحقق لكِ كل اللي بتتمنيه، ويبعد عنكِ أي تعب أو هم."
+      },
+      {
+        emoji: "💝",
+        title: "ظرف المفاجأة",
+        tag: "اضغطي للفتح",
+        body: "الهدية دي بسيطة، بس معمولة بحب واهتمام مخصوص عشان تفكرك إنك دايماً في بالي."
+      }
+    ];
+
+    // توليد قلوب كثيرة ومتطايرة في الخلفية
+    const heartsLayer = document.getElementById("heartsLayer");
+    const heartSymbols = ["❤️", "🩷", "💖", "💗", "💕", "💓", "🤍"];
+
+    for (let i = 0; i < 45; i++) {
+      const heart = document.createElement("span");
+      heart.className = "floating-heart";
+      heart.textContent = heartSymbols[i % heartSymbols.length];
+      heart.style.left = `${(i * 2.3) % 100}%`;
+      heart.style.fontSize = `${14 + (i % 5) * 6}px`;
+      heart.style.animationDuration = `${6.5 + (i % 7) * 1.5}s`;
+      heart.style.animationDelay = `${-(i % 10) * 1.2}s`;
+      heartsLayer.appendChild(heart);
+    }
+
+    // التحقق من كلمة المرور
+    const passInput = document.getElementById("passInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const lockScreen = document.getElementById("lockScreen");
+    const giftView = document.getElementById("giftView");
+
+    function checkPasscode() {
+      const val = passInput.value.trim();
+      if (val === PASSCODE) {
+        errorMsg.textContent = "";
+        lockScreen.style.display = "none";
+        giftView.style.display = "block";
+      } else {
+        errorMsg.textContent = "الباسورد غير صحيح، جرّبي 2024";
+        passInput.value = "";
+        passInput.focus();
+      }
+    }
+
+    unlockBtn.addEventListener("click", checkPasscode);
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkPasscode();
+    });
+
+    // فتح وإغلاق الظرف الكبير
+    const bigEnvelopeBtn = document.getElementById("bigEnvelopeBtn");
+    const bigLetter = document.getElementById("bigLetter");
+    const bigEnvelopeIcon = document.getElementById("bigEnvelopeIcon");
+    const bigEnvelopeTitle = document.getElementById("bigEnvelopeTitle");
+
+    bigEnvelopeBtn.addEventListener("click", () => {
+      const isOpen = bigLetter.classList.toggle("open");
+      bigEnvelopeIcon.textContent = isOpen ? "💌" : "✉️";
+      bigEnvelopeTitle.textContent = isOpen
+        ? "الظرف الكبير مفتوح (اضغطي لإخفائه)"
+        : "اضغطي هنا لفتح الظرف الكبير";
+    });
+
+    // إنشاء الأظرف الصغيرة وتفعيل النافذة المنبثقة
+    const miniGrid = document.getElementById("miniGrid");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalEmoji = document.getElementById("modalEmoji");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    miniLetters.forEach((item) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "mini-envelope";
+      card.innerHTML = `
+        <span class="mail-emoji">${item.emoji}</span>
+        <span class="mail-title">${item.title}</span>
+        <span class="mail-tag">${item.tag}</span>
+      `;
+      card.addEventListener("click", () => {
+        modalEmoji.textContent = item.emoji;
+        modalTitle.textContent = item.title;
+        modalBody.textContent = item.body;
+        modalBackdrop.classList.add("show");
+      });
+      miniGrid.appendChild(card);
+    });
+
+    closeModalBtn.addEventListener("click", () => {
+      modalBackdrop.classList.remove("show");
+    });
+
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) {
+        modalBackdrop.classList.remove("show");
+      }
+    });
+  </script>
+</body>
+</html>
